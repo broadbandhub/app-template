@@ -85,6 +85,49 @@ Record the firmware build with the result:
 
 Reboot from inside the firmware as above, not with `docker restart`.
 
+## Record the result
+
+A result is kept in `compatibility.yaml` at the root of the app's
+repository, one record per firmware build. The broadbandhub catalogue
+reads it from the default branch and shows every build without a record
+as unknown.
+
+```yaml
+apiVersion: broadbandhub.io/v1alpha1
+kind: CompatibilityRecords
+records:
+  - appVersion: 0.1.0
+    date: 2026-12-10
+    firmware:
+      name: prplOS
+      version: 5.2.1
+      build: r0+32319-24d86c7a82     # from /etc/openwrt_release
+      architecture: x86-64
+      target: emulated                # or hardware
+    executionEnvironment: generic (lxc:5.0.3)
+    evidence:
+      tier: reproduced                # this harness; anyone can run it again
+      harness: https://github.com/ispx-limited/cpe-labs
+    result: pass                      # pass, partial or fail
+    measured:
+      memoryBytes: 344000             # MemoryInUse
+    checks:                           # pass, fail or unavailable
+      - name: install
+        result: pass
+      - name: reboot
+        result: pass
+        note: Back by itself after a reboot.
+```
+
+A run that was not made on a public harness is recorded with
+`tier: reported` and `reportedBy`, a `name` and optionally a `url`, in
+place of `harness`. Name a check after the requirement in `app.yaml` it
+proves where there is one. Write down what was measured and nothing
+else: a record for a build is a statement that the run happened.
+
+The template ships no `compatibility.yaml`, so that a new app does not
+start with a result it has not earned.
+
 ## What this does not show
 
 The harness is x86-64 and emulated. It says nothing about ARM, about a
