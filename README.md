@@ -85,8 +85,8 @@ app does without it.
 
 [docs/gateways.md](docs/gateways.md) is what a gateway gives an app and
 what it withholds without saying so. Read it before the first install:
-on the firmware it describes, four different mistakes all end with the
-app reported as running.
+on each firmware it describes, a mistake can end with the app reported
+as running and doing nothing.
 
 ## Releases
 
@@ -116,5 +116,9 @@ is switched off here and runs in the repositories made from it.
 
 - `http://` collectors only, and no credentials.
 - Settings are read at start. Changing one is a reinstall or a restart.
-- Run on prplOS 5.2.1 (x86-64, emulated). Nothing here says it runs on
-  any other firmware.
+- The heartbeat has run on prplOS 5.2.1 (x86-64, emulated). The gateway
+  notes also cover OpenWrt and RDK-B, from runs of
+  [probe](https://github.com/broadbandhub/probe). Nothing here says
+  anything runs on other firmware, or on hardware.
+- No package for RDK-B is built: it takes an OCI bundle tar, not an
+  image.
