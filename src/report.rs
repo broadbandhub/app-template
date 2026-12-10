@@ -17,21 +17,19 @@ impl Url {
     pub fn parse(url: &str) -> Result<Url, String> {
         let rest = url
             .strip_prefix("http://")
-            .ok_or_else(|| format!("PROBE_COLLECTOR_URL: {url} is not an http:// URL"))?;
+            .ok_or_else(|| format!("{url} is not an http:// URL"))?;
         let (authority, path) = match rest.find('/') {
             Some(i) => (&rest[..i], &rest[i..]),
             None => (rest, "/"),
         };
         let (host, port) = match authority.rsplit_once(':') {
-            Some((h, p)) if !h.ends_with(']') || !p.is_empty() => (
-                h,
-                p.parse()
-                    .map_err(|_| format!("PROBE_COLLECTOR_URL: bad port in {url}"))?,
-            ),
+            Some((h, p)) if !h.ends_with(']') || !p.is_empty() => {
+                (h, p.parse().map_err(|_| format!("bad port in {url}"))?)
+            }
             _ => (authority, 80),
         };
         if host.is_empty() {
-            return Err(format!("PROBE_COLLECTOR_URL: no host in {url}"));
+            return Err(format!("no host in {url}"));
         }
         Ok(Url {
             host: host.to_string(),
@@ -39,12 +37,6 @@ impl Url {
             path: path.to_string(),
         })
     }
-}
-
-pub fn escape(s: &str) -> String {
-    s.chars()
-        .filter(|c| !c.is_control() && *c != '"' && *c != '\\')
-        .collect()
 }
 
 pub fn post(url: &Url, body: &str, timeout: Duration) -> Result<(), String> {

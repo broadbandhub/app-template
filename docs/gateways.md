@@ -43,9 +43,10 @@ Observed on the prpl Foundation's x86-64 image, execution environment
 
 - **Wait for the execution environment before installing.** After a
   boot, `Device.SoftwareModules.ExecEnv.1.Status` takes about a minute
-  to read `Up`. An `InstallDU()` sent before then times out, and on one
-  boot it left the gateway with no execution environment at all until
-  the next reboot.
+  to read `Up`, and an `InstallDU()` sent before then times out. On
+  some first boots of a new gateway the execution environment never
+  appears at all, and installs fail with fault 7223 until the gateway
+  is rebooted.
 - **The UUID must be version 5.** A random one is refused with fault
   7002. This is the one failure that reports itself.
 - **Without `NetworkConfig` the container has a loopback interface
@@ -60,8 +61,8 @@ Observed on the prpl Foundation's x86-64 image, execution environment
   reach the app.
 - **A USP Service needs the Broker's sockets asked for:**
   `HostObject=[{Source="/var/run/usp", Destination="/run/usp", Options="type=mount,bind,create=dir"}]`.
-- An uninstall stops the process, and an app comes back by itself after
-  a reboot.
+- An uninstall stops the process, an app comes back by itself after a
+  reboot, and two apps run side by side.
 
 ## An app that cannot be reached by the Controller
 
@@ -69,5 +70,5 @@ On a gateway with a USP Broker, an app can register its own objects and
 a Controller reads, configures and commands it through the gateway's
 agent. Without one, the app needs three things of its own: somewhere to
 report to, an identity the receiver can check, and a way to be given
-settings. `probe` has the first only. Design the other two before
-putting an app on a fleet.
+settings. The heartbeat in this template has the first only. Design
+the other two before putting an app on a fleet.

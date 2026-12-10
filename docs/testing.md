@@ -52,19 +52,21 @@ COLLECTOR=$(docker inspect collector --format '{{range .NetworkSettings.Networks
 Build for the gateway's architecture and push:
 
 ```bash
-docker build --platform linux/amd64 -t probe:test .
+docker build --platform linux/amd64 -t app:test .
 docker run --rm --network lab -v /var/run/docker.sock:/var/run/docker.sock \
   quay.io/skopeo/stable copy --dest-tls-verify=false \
-  docker-daemon:probe:test docker://registry.lab/probe:test
+  docker-daemon:app:test docker://registry.lab/app:test
 ```
 
-Wait for the execution environment, then install:
+Wait for the execution environment, then install. If it has not come
+up two minutes after a first boot, reboot the gateway
+(`docker exec gateway prplctl run reboot`) and wait again:
 
 ```bash
 until docker exec gateway prplctl run "ubus-cli 'SoftwareModules.ExecEnv.1.Status?'" | grep -q '"Up"'; do sleep 10; done
 
-UUID=$(python3 -c "import uuid; print(uuid.uuid5(uuid.NAMESPACE_DNS, 'probe.example'))")
-docker exec gateway prplctl run "ubus-cli \"SoftwareModules.InstallDU(URL='docker://registry.lab/probe:test', UUID='$UUID', ExecutionEnvRef='generic', NetworkConfig={AccessInterfaces=[{Reference='Lan'},{Reference='Wan'}]}, EnvVariable=[{Key='PROBE_WINDOW_SECONDS',Value='30'},{Key='PROBE_COLLECTOR_URL',Value='http://$COLLECTOR/reports'}])\""
+UUID=$(python3 -c "import uuid; print(uuid.uuid5(uuid.NAMESPACE_DNS, 'app.example'))")
+docker exec gateway prplctl run "ubus-cli \"SoftwareModules.InstallDU(URL='docker://registry.lab/app:test', UUID='$UUID', ExecutionEnvRef='generic', NetworkConfig={AccessInterfaces=[{Reference='Lan'},{Reference='Wan'}]}, EnvVariable=[{Key='APP_INTERVAL_SECONDS',Value='30'},{Key='APP_COLLECTOR_URL',Value='http://$COLLECTOR/reports'}])\""
 ```
 
 ## What to check, and where
@@ -72,10 +74,10 @@ docker exec gateway prplctl run "ubus-cli \"SoftwareModules.InstallDU(URL='docke
 | Behaviour | Where to look |
 |---|---|
 | It installed and started | `ubus-cli 'SoftwareModules.ExecutionUnit.*.Status?'` reads `Active` |
-| It is doing its job | `docker logs collector`: a report a window, with answers in it |
+| It is doing its job | `docker logs collector`: a line an interval |
 | What it costs | `ubus-cli 'SoftwareModules.ExecutionUnit.*.MemoryInUse?'` |
 | It survives a reboot | `prplctl run reboot`, then reports resume with nothing done by hand |
-| It stops when removed | `ubus-cli 'SoftwareModules.DeploymentUnit.1.Uninstall()'`, then no report for two windows |
+| It stops when removed | `ubus-cli 'SoftwareModules.DeploymentUnit.1.Uninstall()'`, then no line for two intervals |
 
 The first row is the weakest evidence and the second the strongest.
 Record the firmware build with the result:

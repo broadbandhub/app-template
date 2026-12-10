@@ -3,16 +3,13 @@
 apiVersion: broadbandhub.io/v1alpha1
 kind: Application
 metadata:
-  name: probe
-  displayName: Probe
+  name: app
+  displayName: App
   license: Apache-2.0
-  description: Times a DNS lookup and a round trip to one host, and reports the totals each window.
+  description: A heartbeat. Replace with one sentence saying what the app does.
 spec:
   capability:
-    category: diagnostics
-    # Where the measurement is taken from depends on the network the
-    # runtime gives the container, so it is reported, not declared.
-    observationPoint: reported
+    category: example
     settings: environment
     output: [stdout-json, http-post]
   implementations:
@@ -20,12 +17,6 @@ spec:
       language: rust
       linkage: static-musl
       platforms: [linux/arm/v7, linux/arm64, linux/amd64]
-  artifacts:
-    - type: oci-image
-      # Filled in by the release: the image reference by digest.
-      reference: ""
-    - type: static-binary
-      reference: ""
   footprint:
     # Declared limits. Measured values belong in compatibility records.
     binaryBytesMax: 1000000
@@ -36,18 +27,8 @@ spec:
     # required: the app does nothing useful without it.
     # optional: one feature is unavailable without it, named in "without".
     - feature: network
-      level: required
-    - feature: resolver
       level: optional
-      without: A host given by name is not measured; a host given by address is.
-    - feature: wan-egress-tcp
-      level: required
-    - feature: wan-egress-icmp
-      level: optional
-      without: Round trips are timed by TCP connect.
-    - feature: ping-socket-or-net-raw
-      level: optional
-      without: Round trips are timed by TCP connect.
+      without: Nothing is delivered to a collector.
     - feature: wan-egress-http
       level: optional
-      without: Reports are not delivered to a collector.
+      without: Nothing is delivered to a collector.
