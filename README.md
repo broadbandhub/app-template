@@ -116,6 +116,11 @@ the same three architectures at `ghcr.io/<owner>/<repo>:<version>`,
 signed with cosign's keyless signing. `image.txt` on the release gives
 the image by digest.
 
+The Release PR is opened by the workflow, so the repository's owner
+has to allow that: Settings, Actions, General, "Allow GitHub Actions to
+create and approve pull requests", for the organisation and the
+repository. Without it the release workflow fails on its first run.
+
 No gateway we know of checks a signature at install. The signatures are
 for whoever serves the package to the gateway to check first.
 
@@ -124,7 +129,5 @@ for whoever serves the package to the gateway to check first.
 - IPv4 only. A real app must work over both families.
 - `http://` collectors only, and no credentials.
 - Settings are read at start. Changing one is a reinstall or a restart.
-- The release workflow has not yet published a release of this
-  repository.
 - Run on prplOS 5.2.1 (x86-64, emulated). Nothing here says it runs on
   any other firmware.
