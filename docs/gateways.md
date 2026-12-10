@@ -3,7 +3,9 @@
 An app is installed into an execution environment the gateway's
 firmware provides: usually an unprivileged Linux container with its own
 root filesystem and little else. What follows is what to expect from
-one and what to check, written from installs on open gateway firmware.
+one and what to check, written from installs on three open gateway
+firmwares. They agree on less than the standard suggests: the same app
+needed a different install on each.
 
 Two rules first.
 
@@ -15,8 +17,8 @@ run on, and promise nothing about another.
 **Check by what the app does, not by what the gateway's tables say.**
 The software modules tables report that a container exists and a
 process is running. They do not report that it has a network, can reach
-anything, or is doing its job. Every failure below except one leaves
-the deployment unit `Installed` and the execution unit `Active`.
+anything, or is doing its job. Most of the failures below leave the
+deployment unit `Installed` and the execution unit `Active`.
 
 ## What to expect
 
@@ -28,7 +30,8 @@ the deployment unit `Installed` and the execution unit `Active`.
 - **A few megabytes.** Memory and disk limits are set by the firmware.
   Read `Device.SoftwareModules.ExecEnv.{i}.AvailableMemory` and
   `AvailableDiskSpace` before choosing what to install.
-- **Output goes nowhere.** stdout and stderr are often discarded. An
+- **Output may go nowhere.** stdout and stderr are discarded on some
+  runtimes and logged on others. An
   app that only prints cannot be seen from outside the gateway.
 - **A network only if the install asks for one,** and then usually on a
   bridge behind the gateway, with a private address. An app measuring
@@ -63,6 +66,55 @@ Observed on the prpl Foundation's x86-64 image, execution environment
   `HostObject=[{Source="/var/run/usp", Destination="/run/usp", Options="type=mount,bind,create=dir"}]`.
 - An uninstall stops the process, an app comes back by itself after a
   reboot, and two apps run side by side.
+
+## OpenWrt 24.10.8 with the iopsys TR-181 stack
+
+Observed on OpenWrt 24.10.8 for x86-64 with swmodd and crun, execution
+environment `oci`.
+
+- **The install names the execution environment by path:**
+  `ExecutionEnvRef="Device.SoftwareModules.ExecEnv.1"`. The image is
+  pulled with skopeo, from a public registry as readily as a local one.
+- **A network without asking.** Each container gets an interface on the
+  LAN bridge, a lease from the gateway and a route out. There is no
+  `NetworkConfig` to forget.
+- **No `/etc/resolv.conf`.** An image that holds only a binary has no
+  `/etc`, and nothing is mounted there. Use the default gateway as the
+  resolver: it is the gateway's DNS forwarder.
+- **`EnvVariable` is not applied on a first install.** It is accepted
+  and stored, and the container starts without it, so an app whose
+  collector comes from a setting reports nowhere. The container runner
+  returns early once the network is set up, before it adds the
+  variables.
+- **stdout reaches the system log,** unlike on prplOS.
+- **The gateway runs `grep`, `df` and `uname` inside the container** to
+  fill in the execution unit's figures. In an image without them it
+  logs an error each time and the figures stay empty. The app is not
+  affected.
+- An uninstall stops the process, and an app comes back by itself after
+  a reboot.
+
+## RDK-B 2026Q1
+
+Observed on the RDK-B reference image for 64-bit Arm with dsm and
+Dobby, execution environments `default`, `test` and `user`.
+
+- **No image, and no registry.** The install URL is an `http://`
+  address of a tar holding an OCI bundle: `config.json` and `rootfs/`
+  at its top level. An app ships to this gateway as its own package
+  around the same static binary. The URL's host needs a dot in it.
+- **No install-time settings.** They are the `env` in the bundle's
+  `config.json`, so a different setting is a different bundle.
+- **The bundle decides its own isolation.** With no network namespace
+  in `config.json` the app shares the gateway's network: it measures
+  from the gateway itself, and it could open a ping socket, so ICMP
+  worked here and nowhere else.
+- **Bind-mount `/etc/resolv.conf`** from the gateway in `config.json`
+  to give the app the gateway's resolver.
+- **An app did not start after a reboot.** The deployment unit stayed
+  `Installed` and the execution unit `Idle` until
+  `SetRequestedState(RequestedState=Active)`. An uninstall stops the
+  process.
 
 ## An app that cannot be reached by the Controller
 
