@@ -1,13 +1,10 @@
 [package]
-name = "probe"
-version = "0.1.0"
+name = "app"
+version = "0.0.0"
 edition = "2021"
 license = "Apache-2.0"
-description = "A DNS and reachability probe for broadband gateways, and the starting point for a new gateway app"
+description = "A starting point for an app that runs on a broadband gateway"
 publish = false
-
-[dependencies]
-libc = "0.2"
 
 # Size first. A gateway's app container can be as small as a few megabytes
 # of disk and memory for everything in it.
