@@ -60,7 +60,7 @@ docker run --rm --network lab -v /var/run/docker.sock:/var/run/docker.sock \
 
 Wait for the execution environment, then install. If it has not come
 up two minutes after a first boot, reboot the gateway
-(`docker exec gateway prplctl run reboot`) and wait again:
+(`docker exec gateway prplctl run "(sleep 3; reboot) &"`) and wait again:
 
 ```bash
 until docker exec gateway prplctl run "ubus-cli 'SoftwareModules.ExecEnv.1.Status?'" | grep -q '"Up"'; do sleep 10; done
@@ -76,14 +76,19 @@ docker exec gateway prplctl run "ubus-cli \"SoftwareModules.InstallDU(URL='docke
 | It installed and started | `ubus-cli 'SoftwareModules.ExecutionUnit.*.Status?'` reads `Active` |
 | It is doing its job | `docker logs collector`: a line an interval |
 | What it costs | `ubus-cli 'SoftwareModules.ExecutionUnit.*.MemoryInUse?'` |
-| It survives a reboot | `prplctl run reboot`, then reports resume with nothing done by hand |
+| It survives a reboot | `prplctl run "(sleep 3; reboot) &"`, then reports resume with nothing done by hand |
 | It stops when removed | `ubus-cli 'SoftwareModules.DeploymentUnit.1.Uninstall()'`, then no line for two intervals |
 
 The first row is the weakest evidence and the second the strongest.
 Record the firmware build with the result:
 `docker exec gateway prplctl run "cat /etc/openwrt_release"`.
 
-Reboot from inside the firmware as above, not with `docker restart`.
+Reboot from inside the firmware as above, not with `docker restart`,
+and detached as shown, so the command returns before the gateway goes
+down. The harness types commands into the gateway's console: one still
+being typed during a restart lands in the boot loader and the gateway
+stops there. The first command after a reboot can be lost for the same
+reason; send it again.
 
 ## Record the result
 
