@@ -50,14 +50,14 @@ Observed on the prpl Foundation's x86-64 image, execution environment
   some first boots of a new gateway the execution environment never
   appears at all, and installs fail with fault 7223 until the gateway
   is rebooted.
-- **It could not pull from `ghcr.io`.** Asked for a public image there,
-  by tag or by digest, the gateway's puller was answered 404 for the
-  manifest and the install failed with fault 7002. The same image
-  copied to a plain registry installed. The images the release
-  workflow publishes are multi-architecture indexes, which that
-  registry serves only to a client that asks for one; the pull by
-  digest of the single-architecture manifest failed too, and why is
-  not established.
+- **It cannot pull a multi-architecture image.** Asked for one at
+  `ghcr.io`, its puller is answered 404 for the manifest and the
+  install fails with fault 7002: that registry serves an image index
+  only to a client that asks for one. A tag that names one
+  architecture's image by itself installs. The release workflow here
+  publishes such tags beside the main one, as `<version>-amd64`,
+  `<version>-arm64` and `<version>-armv7`. A reference by digest
+  (`@sha256:`) failed the same way and is best avoided.
 - **The UUID must be version 5.** A random one is refused with fault
   7002. This is the one failure that reports itself.
 - **Without `NetworkConfig` the container has a loopback interface
