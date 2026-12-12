@@ -9,7 +9,7 @@ for proving an install on real gateway firmware. The code is a
 heartbeat of about a hundred lines, there so that all of that can be
 seen working before the first line of a real app is written.
 
-[app-sample-probe](https://github.com/broadbandhub/app-sample-probe) is an app built from
+[app-sample-probe](https://github.com/cpecontainers/app-sample-probe) is an app built from
 this template.
 
 ## The space an app gets
@@ -79,7 +79,7 @@ Use this repository as a template, then:
 4. Run the procedure in [docs/testing.md](docs/testing.md) and keep
    what it showed.
 
-Name the repository for what it is. In the broadbandhub organisation a
+Name the repository for what it is. In the cpecontainers organisation a
 sample app is `app-sample-<name>` and a maintained app is
 `app-<name>`; `app-template` is this repository and no app takes that
 name. The image is published under the repository's name, so the two
@@ -132,7 +132,7 @@ is switched off here and runs in the repositories made from it.
 - Settings are read at start. Changing one is a reinstall or a restart.
 - The heartbeat has run on prplOS 5.2.1 (x86-64, emulated). The gateway
   notes also cover OpenWrt and RDK-B, from runs of
-  [app-sample-probe](https://github.com/broadbandhub/app-sample-probe). Nothing here says
+  [app-sample-probe](https://github.com/cpecontainers/app-sample-probe). Nothing here says
   anything runs on other firmware, or on hardware.
 - No package for RDK-B is built: it takes an OCI bundle tar, not an
   image.

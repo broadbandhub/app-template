@@ -93,12 +93,12 @@ reason; send it again.
 ## Record the result
 
 A result is kept in `compatibility.yaml` at the root of the app's
-repository, one record per firmware build. The broadbandhub catalogue
+repository, one record per firmware build. The cpecontainers catalogue
 reads it from the default branch and shows every build without a record
 as unknown.
 
 ```yaml
-apiVersion: broadbandhub.io/v1alpha1
+apiVersion: cpecontainers.io/v1alpha1
 kind: CompatibilityRecords
 records:
   - appVersion: 0.1.0
